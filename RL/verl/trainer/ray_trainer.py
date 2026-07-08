@@ -1228,7 +1228,9 @@ class RayPPOTrainer:
 
             print(f"Final validation metrics: {convert_dict_to_str(val_metrics)}")
 
-        if self.config.trainer.save_freq <= 0 or self.global_step % self.config.trainer.save_freq != 0:
+        if os.environ.get("HYLAR_SKIP_RL_FINAL_SAVE") == "1":
+            print("Skipping final RL checkpoint save because HYLAR_SKIP_RL_FINAL_SAVE=1.")
+        elif self.config.trainer.save_freq <= 0 or self.global_step % self.config.trainer.save_freq != 0:
             self._save_checkpoint()
 
 

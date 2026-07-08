@@ -180,6 +180,10 @@ def train():
     
     if hasattr(raw_model, "canvas_extractor"):
         del raw_model.canvas_extractor
+
+    if os.environ.get("HYLAR_SKIP_FINAL_SAVE") == "1":
+        rank0_print("Skipping final full-model save because HYLAR_SKIP_FINAL_SAVE=1.")
+        return
     
     safe_save_model_for_hf_trainer(trainer, output_dir=training_args.output_dir)
 

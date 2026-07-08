@@ -264,6 +264,9 @@ def prepare_input(row, processor):
         return_tensors="pt",
         padding=True
     )
+    # Newer Transformers processors may return mm_token_type_ids, but the
+    # HyLaR-patched Qwen2.5-VL forward used here does not consume it.
+    inputs.pop("mm_token_type_ids", None)
     
     return inputs
 

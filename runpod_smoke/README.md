@@ -170,6 +170,49 @@ Another known issue: newer processors may return `mm_token_type_ids`, which the
 HyLaR patched forward does not accept. The local smoke patch removes that key
 from eval inputs.
 
+## Small-Set Benchmark Metric
+
+After the synthetic eval smoke passes, run a real benchmark subset to get a
+preliminary metric. Put benchmark parquet files under `/workspace/benchmark`
+using the paths expected by `Evaluate/eval_HyLar.py`, for example:
+
+```text
+/workspace/benchmark/V_star/val.parquet
+/workspace/benchmark/MMStar/mmstar_val.parquet
+/workspace/benchmark/MMVP/MMVP_dataset.parquet
+/workspace/benchmark/HRBench/hr_bench_4k_val.parquet
+```
+
+Then run:
+
+```bash
+cd /workspace/HyLar-smoke-repro
+
+export DATASET_NAME=V_star
+export NUM_SAMPLES=100
+export NUM_GPUS=2
+
+bash runpod_smoke/run_eval_subset_metric.sh
+```
+
+This writes:
+
+```text
+/workspace/outputs/metric_subset/V_star_n100/eval_results.json
+/workspace/outputs/metric_subset/V_star_n100/eval_exact_score.json
+```
+
+The local exact score is a quick preliminary number. For a more faithful
+semantic score, run the official LLM-as-judge script:
+
+```bash
+export OPENAI_API_KEY="..."
+python Evaluate/Accuracy_judge.py \
+  --input_path /workspace/outputs/metric_subset/V_star_n100/eval_results.json \
+  --output_path /workspace/outputs/metric_subset/V_star_n100/eval_judged.json \
+  --concurrency 2
+```
+
 ## Stage 1 Smoke Direction
 
 After eval smoke succeeds, test Stage 1 with tiny settings on the same pod:
